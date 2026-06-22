@@ -27,6 +27,7 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -74,11 +75,13 @@ fun ChatScreen(
     modifier: Modifier = Modifier
 ) {
     val viewModel = remember { ChatViewModel() }
-    val chatState = viewModel.chatState.collectAsState()
+    val chatState by viewModel.chatState.collectAsState()
+    val messages = chatState.messages
+    val shouldShowKeyboard = chatState.shouldShowKeyboard
     val messageText = remember { mutableStateOf("") }
     val focusRequester = remember { FocusRequester() }
-    LaunchedEffect(chatState.value.shouldShowKeyboard) {
-        if (chatState.value.shouldShowKeyboard) focusRequester.requestFocus()
+    LaunchedEffect(shouldShowKeyboard) {
+        if (shouldShowKeyboard) focusRequester.requestFocus()
     }
 
     Column(modifier = modifier.fillMaxSize()) {
@@ -89,7 +92,7 @@ fun ChatScreen(
                 .weight(1f)
                 .padding(start = 16.dp, end = 16.dp, top = 16.dp)
         ) {
-            items(chatState.value.messages) { message ->
+            items(messages) { message ->
                 when (message) {
                     is Message.MyMessage -> MyMessageCard(message)
                     is Message.OtherMessage -> OtherMessageCard(message)
