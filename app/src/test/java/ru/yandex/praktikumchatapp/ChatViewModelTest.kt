@@ -1,5 +1,6 @@
 package ru.yandex.praktikumchatapp
 
+import app.cash.turbine.test
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -35,7 +36,11 @@ class ChatViewModelTest {
     fun `send message should update state with MyMessage`() = runTest {
         val message = Message.MyMessage("TestMessage")
 
-        // TODO Задание 5: допишите юнит-тест
+        viewModel.sendMyMessage(message.text)
+
+        viewModel.chatState.test {
+            assert(awaitItem().messages.contains(message))
+        }
     }
 
     @Test
